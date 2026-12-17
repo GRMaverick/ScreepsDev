@@ -1,5 +1,7 @@
 import type { Colony } from "../../colony/colony";
 import { siteContainer, siteFor } from "../../mining/sites";
+import { travelTo } from "../../movement/move";
+import { markWorking } from "../../movement/traffic";
 
 /**
  * Static miner: walks to its mining site once and harvests forever.
@@ -12,9 +14,12 @@ export function runMiner(creep: Creep, colony: Colony): void {
   if (!site || !source) return;
 
   if (!creep.pos.isEqualTo(site.pos)) {
-    creep.moveTo(site.pos);
+    travelTo(creep, site.pos, 0);
     return;
   }
+
+  // Range 0: never shoved off the mining tile.
+  markWorking(creep, site.pos, 0);
 
   const container = siteContainer(site);
   if (creep.store[RESOURCE_ENERGY] > 0) {

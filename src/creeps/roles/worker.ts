@@ -1,6 +1,8 @@
 import type { Colony } from "../../colony/colony";
 import { RequestPriority } from "../../logistics/network";
 import { staticMiningActive } from "../../mining/sites";
+import { travelTo } from "../../movement/move";
+import { markWorking } from "../../movement/traffic";
 import { runTask, Task } from "../../tasks/task";
 
 /** Roads and containers below this fraction of hits get repaired by workers. */
@@ -17,9 +19,10 @@ export function runWorker(creep: Creep, colony: Colony): void {
   if (task) {
     creep.memory.task = task;
     runTask(creep);
-  } else if (!creep.pos.inRangeTo(colony.controller, 3)) {
+  } else {
     // Nothing to do: wait at the controller, where haulers can feed us.
-    creep.moveTo(colony.controller, { range: 3 });
+    travelTo(creep, colony.controller, 3);
+    markWorking(creep, colony.controller.pos, 3);
   }
 }
 

@@ -31,4 +31,6 @@ interface CreepMemory {
   source?: Id<Source>;
   /** Current task, see tasks/task.ts. */
   task?: import("./tasks/task").Task;
+  /** Movement cache, see movement/move.ts. */
+  _move?: import("./movement/move").MoveMemory;
 }

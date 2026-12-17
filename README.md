@@ -38,6 +38,7 @@ src/
   logistics/     per-tick energy offers and requests
   tasks/         one-task-per-creep executor
   planning/      room planner (pure) and construction-site placement
+  movement/      cached-path movement, cost matrices, traffic manager
 test/            vitest unit tests for pure modules
 scripts/         build and deploy scripts
 legacy/          the old JavaScript bot, kept for reference
@@ -112,3 +113,15 @@ RCL allows, roads last. `Memory.showPlans = true` draws the plan in the room.
 
 Not planned yet: source and controller links, ramparts and walls, and placing the first
 spawn in a newly claimed room.
+
+## Movement
+
+Creeps call `travelTo(creep, target, range)` instead of `moveTo`. The path is searched once
+with cached cost matrices (`movement/costs.ts`, 20-tick TTL), stored in memory as a string of
+directions, and followed step by step. After two ticks without progress it re-searches with
+creeps as obstacles.
+
+`travelTo` only registers an intent. At the end of the tick `resolveTraffic()` issues the real
+`move()` calls, and if one of our idle creeps is in the way it swaps places with the mover, or
+steps aside. Creeps working in place call `markWorking(creep, pos, range)` so they're only
+moved where they can keep working; miners use range 0 and are never moved.

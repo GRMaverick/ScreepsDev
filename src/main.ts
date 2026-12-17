@@ -6,6 +6,7 @@ import { logger } from "./core/log";
 import { cleanDeadCreeps, loadMemory, migrateMemory } from "./core/memory";
 import { runCreeps } from "./creeps/run";
 import { placeContainers } from "./mining/sites";
+import { resolveTraffic } from "./movement/traffic";
 import { drawPlan, placeConstructionSites } from "./planning/build";
 
 const log = logger("main");
@@ -35,4 +36,7 @@ export const loop = (): void => {
       drawPlan(colony);
     });
   }
+
+  // After every creep has registered its move: resolve swaps and issue move() calls.
+  guard("traffic", resolveTraffic);
 };

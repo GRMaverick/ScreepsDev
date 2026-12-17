@@ -1,3 +1,6 @@
+import { travelTo } from "../movement/move";
+import { markWorking } from "../movement/traffic";
+
 /**
  * Tasks: one small, serialisable unit of work kept in creep memory.
  *
@@ -42,11 +45,14 @@ export function runTask(creep: Creep): boolean {
   }
 
   if (!creep.pos.inRangeTo(target, RANGE[task.type])) {
-    creep.moveTo(target, { range: RANGE[task.type] });
+    travelTo(creep, target, RANGE[task.type]);
     return true;
   }
 
   const result = act(creep, task, target);
+  if (task.type === "build" || task.type === "repair" || task.type === "upgrade" || task.type === "harvest") {
+    markWorking(creep, target.pos, RANGE[task.type]);
+  }
   // One-shot actions finish as soon as they succeed; errors end any task.
   if (result !== OK || task.type === "pickup" || task.type === "withdraw" || task.type === "transfer") {
     delete creep.memory.task;
