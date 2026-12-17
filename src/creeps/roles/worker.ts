@@ -35,6 +35,13 @@ function chooseWork(creep: Creep, colony: Colony): Task | null {
   const controller = colony.controller;
   if (controller.ticksToDowngrade < 4000) return { type: "upgrade", target: controller.id };
 
+  // Keep at least one worker upgrading, so building and spawn-filling never stall
+  // controller progress entirely.
+  const upgrading = (colony.creepsByRole.worker ?? []).some(
+    (c) => c !== creep && c.memory.task?.type === "upgrade",
+  );
+  if (!upgrading) return { type: "upgrade", target: controller.id };
+
   // Without haulers, workers keep the spawn fed themselves.
   if (colony.count("hauler") === 0) {
     const fill = colony.logistics.claimRequest(creep, RequestPriority.Tower);
