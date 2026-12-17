@@ -25,6 +25,7 @@ export const loop = (): void => {
   const colonies = guard("colonies", refreshColonies) ?? [];
   for (const colony of colonies) {
     guard(`colony ${colony.name}`, () => {
+      colony.logistics.refresh(colony);
       requestCreeps(colony);
       colony.spawnQueue.run(colony);
       runCreeps(colony);

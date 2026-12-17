@@ -1,55 +1,26 @@
 import type { Colony } from "../../colony/colony";
-import { miningSites, siteContainer } from "../../mining/sites";
+import { OfferPriority } from "../../logistics/network";
+import { runTask } from "../../tasks/task";
 
 /**
- * Moves energy from mining sites to where it is spent.
- * Step 6 replaces the target selection here with the colony's logistics requests.
+ * Moves energy between the colony's logistics offers and requests.
+ * Empty: claim the best pickup (never storage; storage is where leftovers go).
+ * Carrying: claim the most urgent delivery.
  */
 export function runHauler(creep: Creep, colony: Colony): void {
-  if (creep.memory.working && creep.store[RESOURCE_ENERGY] === 0) creep.memory.working = false;
-  if (!creep.memory.working && creep.store.getFreeCapacity() === 0) creep.memory.working = true;
+  if (runTask(creep)) return;
 
-  if (creep.memory.working) deliver(creep, colony);
-  else collect(creep, colony);
-}
-
-function collect(creep: Creep, colony: Colony): void {
-  // Pick the mining site with the most energy waiting (container + dropped).
-  let best: { target: Resource | StructureContainer; amount: number } | undefined;
-  for (const site of miningSites(colony)) {
-    const container = siteContainer(site);
-    if (container && (!best || container.store[RESOURCE_ENERGY] > best.amount)) {
-      best = { target: container, amount: container.store[RESOURCE_ENERGY] };
-    }
-    for (const drop of site.pos.findInRange(FIND_DROPPED_RESOURCES, 1)) {
-      if (drop.resourceType === RESOURCE_ENERGY && (!best || drop.amount > best.amount)) {
-        best = { target: drop, amount: drop.amount };
-      }
-    }
+  const net = colony.logistics;
+  const task =
+    creep.store[RESOURCE_ENERGY] > 0
+      ? net.claimRequest(creep)
+      : net.claimOffer(creep, OfferPriority.Mining);
+  if (task) {
+    creep.memory.task = task;
+    runTask(creep);
+  } else if (creep.store[RESOURCE_ENERGY] > 0 && creep.store.getFreeCapacity() > 0) {
+    // Partly full and nothing to deliver to: top up instead of idling.
+    const top = net.claimOffer(creep, OfferPriority.Mining);
+    if (top) creep.memory.task = top;
   }
-  if (!best || best.amount < 50) return;
-
-  const result =
-    best.target instanceof Resource
-      ? creep.pickup(best.target)
-      : creep.withdraw(best.target, RESOURCE_ENERGY);
-  if (result === ERR_NOT_IN_RANGE) creep.moveTo(best.target);
-}
-
-function deliver(creep: Creep, colony: Colony): void {
-  const target =
-    creep.pos.findClosestByRange(colony.spawnEnergyTargets) ??
-    creep.pos.findClosestByRange(FIND_MY_STRUCTURES, {
-      filter: (s) => s.structureType === STRUCTURE_TOWER && s.store.getFreeCapacity(RESOURCE_ENERGY) > 100,
-    }) ??
-    (colony.room.storage && colony.room.storage.store.getFreeCapacity() > 0 ? colony.room.storage : null);
-
-  if (target) {
-    if (creep.transfer(target, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) creep.moveTo(target);
-    return;
-  }
-
-  // Nothing needs energy: drop it near the controller for workers to upgrade with.
-  if (creep.pos.inRangeTo(colony.controller, 3)) creep.drop(RESOURCE_ENERGY);
-  else creep.moveTo(colony.controller, { range: 2 });
 }

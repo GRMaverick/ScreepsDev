@@ -22,4 +22,6 @@ interface CreepMemory {
   working?: boolean;
   /** Source id a worker harvests from. */
   source?: Id<Source>;
+  /** Current task, see tasks/task.ts. */
+  task?: import("./tasks/task").Task;
 }
