@@ -10,8 +10,7 @@ const LABELS = ["DEBUG", "INFO", "WARN", "ERROR"];
 const COLOURS = ["#888888", "#ffffff", "#ffcc00", "#ff5555"];
 
 function currentLevel(): LogLevel {
-  const fromMemory = (Memory as { logLevel?: LogLevel }).logLevel;
-  return fromMemory ?? LogLevel.Info;
+  return Memory.logLevel ?? LogLevel.Info;
 }
 
 function write(level: LogLevel, tag: string, message: string): void {

@@ -29,7 +29,7 @@ Environment variables `SCREEPS_TOKEN`, `SCREEPS_HOST`, `SCREEPS_BRANCH`, `SCREEP
 ```
 src/
   main.ts        entry point: exports loop()
-  core/          framework code (logging, error guards, ...)
+  core/          framework: logging, error guards, heap cache, Memory versioning
 scripts/         build and deploy scripts
 legacy/          the old JavaScript bot, kept for reference
 ```
@@ -39,3 +39,12 @@ legacy/          the old JavaScript bot, kept for reference
 - Every independent system runs inside `guard()` so one exception can't stop the whole tick.
 - Log with `logger("tag")`. Set `Memory.logLevel = 0` in the console for debug output.
 - The bundle is not minified, so in-game stack traces point at readable code.
+
+## Memory and the heap
+
+- **Memory** is for what must survive a global reset. It is versioned: `MEMORY_VERSION` in
+  `src/core/memory.ts`, with one migration per bump. Version 1 wipes anything the legacy bot left.
+- **The heap** (`src/core/heap.ts`) caches anything that can be rebuilt, with a TTL in ticks.
+  Never cache live game objects across ticks; cache ids and positions.
+- The parsed Memory object is reused between ticks to skip `JSON.parse`. Set
+  `Memory.noHeapMemory = true` before editing Memory in the web client's Memory tab.

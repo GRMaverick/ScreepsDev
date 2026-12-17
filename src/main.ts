@@ -1,5 +1,7 @@
 import { guard } from "./core/guard";
+import { sweepCache } from "./core/heap";
 import { logger } from "./core/log";
+import { cleanDeadCreeps, loadMemory, migrateMemory } from "./core/memory";
 
 const log = logger("main");
 
@@ -7,7 +9,12 @@ const log = logger("main");
 log.info("Global reset");
 
 export const loop = (): void => {
+  // Must run first: everything after this reads Memory.
+  loadMemory();
+  migrateMemory();
+
   guard("tick", () => {
-    // Systems are added here in later steps.
+    cleanDeadCreeps();
+    if (Game.time % 100 === 0) sweepCache();
   });
 };
