@@ -34,6 +34,9 @@ src/
   colony/        one Colony per owned room; every system hangs off it
   creeps/        creep behaviour, dispatched by memory.role
   spawning/      body templates and the priority spawn queue
+  mining/        mining sites and container placement
+  logistics/     per-tick energy offers and requests
+  tasks/         one-task-per-creep executor
 test/            vitest unit tests for pure modules
 scripts/         build and deploy scripts
 legacy/          the old JavaScript bot, kept for reference
@@ -79,3 +82,15 @@ the energy home. Hauler CARRY parts are sized from the miners' actual output and
 length: `rate × round trip ÷ 50`. Workers stop harvesting once miners and haulers are up.
 
 Until the room planner (step 7), extensions are not placed automatically.
+
+## Logistics and tasks
+
+Each tick `colony.logistics` lists every **offer** of energy (dropped energy, tombstones,
+ruins, containers, storage) and every **request** for it (spawns and extensions, towers,
+workers that are busy building or upgrading, storage as the final sink), each with a
+priority. Tasks already held in creep memory count as reservations.
+
+Creeps hold one `Task` in `memory.task` (pickup, withdraw, transfer, build, repair, upgrade,
+harvest). `runTask()` carries it out and clears it when it's done or no longer valid; the
+role then claims a new one. Haulers just alternate `claimOffer` / `claimRequest`. Workers
+pick build, then repair, then upgrade, and haulers top them up where they stand.

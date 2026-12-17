@@ -1,53 +1,60 @@
 import type { Colony } from "../../colony/colony";
+import { RequestPriority } from "../../logistics/network";
 import { staticMiningActive } from "../../mining/sites";
+import { runTask, Task } from "../../tasks/task";
+
+/** Roads and containers below this fraction of hits get repaired by workers. */
+const REPAIR_BELOW = 0.5;
 
 /**
- * Generalist creep for a young colony: collects energy, then fills spawns, builds or upgrades.
- * Later steps replace most of this with dedicated miners, haulers and a task system.
+ * Generalist worker: gets energy from the logistics network (or harvests before static
+ * mining is running), then builds, repairs or upgrades. While it works, the network lists
+ * it as a request so haulers keep it topped up.
  */
 export function runWorker(creep: Creep, colony: Colony): void {
-  if (creep.memory.working && creep.store[RESOURCE_ENERGY] === 0) creep.memory.working = false;
-  if (!creep.memory.working && creep.store.getFreeCapacity() === 0) creep.memory.working = true;
-
-  if (creep.memory.working) {
-    spend(creep, colony);
-  } else {
-    collect(creep, colony);
+  if (runTask(creep)) return;
+  const task = creep.store[RESOURCE_ENERGY] > 0 ? chooseWork(creep, colony) : chooseEnergy(creep, colony);
+  if (task) {
+    creep.memory.task = task;
+    runTask(creep);
+  } else if (!creep.pos.inRangeTo(colony.controller, 3)) {
+    // Nothing to do: wait at the controller, where haulers can feed us.
+    creep.moveTo(colony.controller, { range: 3 });
   }
 }
 
-function collect(creep: Creep, colony: Colony): void {
-  // Prefer energy already lying around or stored over harvesting it ourselves.
-  const dropped = creep.pos.findClosestByRange(FIND_DROPPED_RESOURCES, {
-    filter: (r) => r.resourceType === RESOURCE_ENERGY && r.amount >= 50,
-  });
-  if (dropped) {
-    if (creep.pickup(dropped) === ERR_NOT_IN_RANGE) creep.moveTo(dropped);
-    return;
-  }
-
-  const store = creep.pos.findClosestByRange(FIND_STRUCTURES, {
-    filter: (s) =>
-      (s.structureType === STRUCTURE_CONTAINER || s.structureType === STRUCTURE_STORAGE) &&
-      s.store[RESOURCE_ENERGY] >= creep.store.getFreeCapacity(),
-  }) as StructureContainer | StructureStorage | null;
-  if (store) {
-    if (creep.withdraw(store, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) creep.moveTo(store);
-    return;
-  }
-
-  // Once miners own the sources, workers wait for haulers instead of crowding them.
-  if (staticMiningActive(colony)) {
-    if (!creep.pos.inRangeTo(colony.controller, 3)) creep.moveTo(colony.controller, { range: 3 });
-    return;
-  }
-
+function chooseEnergy(creep: Creep, colony: Colony): Task | null {
+  const offer = colony.logistics.claimOffer(creep);
+  if (offer) return offer;
+  if (staticMiningActive(colony)) return null; // haulers will bring it
   const source = assignedSource(creep, colony);
-  if (!source) return;
-  if (creep.harvest(source) === ERR_NOT_IN_RANGE) creep.moveTo(source);
+  return source ? { type: "harvest", target: source.id } : null;
 }
 
-/** Spread workers evenly across sources. */
+function chooseWork(creep: Creep, colony: Colony): Task | null {
+  const controller = colony.controller;
+  if (controller.ticksToDowngrade < 4000) return { type: "upgrade", target: controller.id };
+
+  // Without haulers, workers keep the spawn fed themselves.
+  if (colony.count("hauler") === 0) {
+    const fill = colony.logistics.claimRequest(creep, RequestPriority.Tower);
+    if (fill) return fill;
+  }
+
+  const site = creep.pos.findClosestByRange(FIND_MY_CONSTRUCTION_SITES);
+  if (site) return { type: "build", target: site.id };
+
+  const damaged = creep.pos.findClosestByRange(FIND_STRUCTURES, {
+    filter: (s) =>
+      (s.structureType === STRUCTURE_ROAD || s.structureType === STRUCTURE_CONTAINER) &&
+      s.hits < s.hitsMax * REPAIR_BELOW,
+  });
+  if (damaged) return { type: "repair", target: damaged.id };
+
+  return { type: "upgrade", target: controller.id };
+}
+
+/** Spread harvesting workers evenly across sources. */
 function assignedSource(creep: Creep, colony: Colony): Source | null {
   let source = creep.memory.source ? Game.getObjectById(creep.memory.source) : null;
   if (source) return source;
@@ -58,32 +65,4 @@ function assignedSource(creep: Creep, colony: Colony): Source | null {
   source = colony.sources.slice().sort((a, b) => (load.get(a.id) ?? 0) - (load.get(b.id) ?? 0))[0] ?? null;
   if (source) creep.memory.source = source.id;
   return source;
-}
-
-function spend(creep: Creep, colony: Colony): void {
-  const controller = colony.controller;
-
-  // Never let the controller get close to downgrading.
-  if (controller.ticksToDowngrade < 4000) {
-    upgrade(creep, controller);
-    return;
-  }
-
-  const fill = creep.pos.findClosestByRange(colony.spawnEnergyTargets);
-  if (fill) {
-    if (creep.transfer(fill, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) creep.moveTo(fill);
-    return;
-  }
-
-  const site = creep.pos.findClosestByRange(FIND_MY_CONSTRUCTION_SITES);
-  if (site) {
-    if (creep.build(site) === ERR_NOT_IN_RANGE) creep.moveTo(site);
-    return;
-  }
-
-  upgrade(creep, controller);
-}
-
-function upgrade(creep: Creep, controller: StructureController): void {
-  if (creep.upgradeController(controller) === ERR_NOT_IN_RANGE) creep.moveTo(controller, { range: 3 });
 }

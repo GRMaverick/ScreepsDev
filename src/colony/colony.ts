@@ -1,5 +1,6 @@
 import { cached } from "../core/heap";
 import { logger } from "../core/log";
+import { LogisticsNetwork } from "../logistics/network";
 import { SpawnQueue } from "../spawning/queue";
 
 const log = logger("colony");
@@ -19,6 +20,7 @@ export class Colony {
   spawns: StructureSpawn[] = [];
   sources: Source[] = [];
   readonly spawnQueue = new SpawnQueue();
+  readonly logistics = new LogisticsNetwork();
 
   constructor(readonly name: string) {
     log.info(`New colony ${name}`);
