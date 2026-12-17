@@ -1,7 +1,10 @@
+import { bootstrapSpawning } from "./colony/bootstrap";
+import { refreshColonies } from "./colony/registry";
 import { guard } from "./core/guard";
 import { sweepCache } from "./core/heap";
 import { logger } from "./core/log";
 import { cleanDeadCreeps, loadMemory, migrateMemory } from "./core/memory";
+import { runCreeps } from "./creeps/run";
 
 const log = logger("main");
 
@@ -13,8 +16,16 @@ export const loop = (): void => {
   loadMemory();
   migrateMemory();
 
-  guard("tick", () => {
+  guard("housekeeping", () => {
     cleanDeadCreeps();
     if (Game.time % 100 === 0) sweepCache();
   });
+
+  const colonies = guard("colonies", refreshColonies) ?? [];
+  for (const colony of colonies) {
+    guard(`colony ${colony.name}`, () => {
+      bootstrapSpawning(colony);
+      runCreeps(colony);
+    });
+  }
 };

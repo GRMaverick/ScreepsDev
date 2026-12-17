@@ -30,6 +30,8 @@ Environment variables `SCREEPS_TOKEN`, `SCREEPS_HOST`, `SCREEPS_BRANCH`, `SCREEP
 src/
   main.ts        entry point: exports loop()
   core/          framework: logging, error guards, heap cache, Memory versioning
+  colony/        one Colony per owned room; every system hangs off it
+  creeps/        creep behaviour, dispatched by memory.role
 scripts/         build and deploy scripts
 legacy/          the old JavaScript bot, kept for reference
 ```
@@ -48,3 +50,10 @@ legacy/          the old JavaScript bot, kept for reference
   Never cache live game objects across ticks; cache ids and positions.
 - The parsed Memory object is reused between ticks to skip `JSON.parse`. Set
   `Memory.noHeapMemory = true` before editing Memory in the web client's Memory tab.
+
+## Colonies
+
+Each tick `refreshColonies()` builds one `Colony` per room whose controller is ours, and
+groups creeps by `memory.colony`. Colonies live on the heap and are refreshed with that
+tick's game objects. Each colony runs inside its own `guard()`, and so does each creep.
+Nothing refers to a spawn or room by a hardcoded name.
