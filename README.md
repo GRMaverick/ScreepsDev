@@ -1,2 +1,41 @@
 # ScreepsDev
- Screeps AI
+
+A Screeps World bot, rebuilt in TypeScript. The original 2020–21 JavaScript bot lives in
+[`legacy/`](legacy/) for reference and is not built or deployed.
+
+## Getting started
+
+```sh
+npm install
+cp screeps.example.json screeps.json   # add your auth token; screeps.json is git-ignored
+npm run check                          # typecheck + bundle to dist/main.js
+npm run deploy                         # build and upload to the "main" target
+npm run deploy -- local                # upload to another target in screeps.json
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run build` | Bundles `src/main.ts` into `dist/main.js` with esbuild |
+| `npm run watch` | Rebuilds on every save |
+| `npm run typecheck` | Runs `tsc` with strict settings |
+| `npm run check` | Typecheck, then build (what CI runs) |
+| `npm run deploy` | Build, then upload via the Screeps HTTP API |
+
+Environment variables `SCREEPS_TOKEN`, `SCREEPS_HOST`, `SCREEPS_BRANCH`, `SCREEPS_USERNAME` and
+`SCREEPS_PASSWORD` override `screeps.json`, which is handy for CI deploys.
+
+## Layout
+
+```
+src/
+  main.ts        entry point: exports loop()
+  core/          framework code (logging, error guards, ...)
+scripts/         build and deploy scripts
+legacy/          the old JavaScript bot, kept for reference
+```
+
+## Conventions
+
+- Every independent system runs inside `guard()` so one exception can't stop the whole tick.
+- Log with `logger("tag")`. Set `Memory.logLevel = 0` in the console for debug output.
+- The bundle is not minified, so in-game stack traces point at readable code.

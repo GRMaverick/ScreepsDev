@@ -1,0 +1,19 @@
+{
+  "name": "screepsdev",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Screeps World bot, rebuilt in TypeScript",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && node scripts/deploy.mjs",
+    "check": "npm run typecheck && npm run build"
+  },
+  "devDependencies": {
+    "@types/screeps": "^3.4.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
