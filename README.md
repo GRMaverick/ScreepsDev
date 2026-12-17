@@ -30,7 +30,7 @@ Environment variables `SCREEPS_TOKEN`, `SCREEPS_HOST`, `SCREEPS_BRANCH`, `SCREEP
 ```
 src/
   main.ts        entry point: exports loop()
-  core/          framework: logging, error guards, heap cache, Memory versioning
+  core/          framework: logging, error guards, heap cache, Memory versioning, CPU scheduler
   colony/        one Colony per owned room; every system hangs off it
   creeps/        creep behaviour, dispatched by memory.role
   spawning/      body templates and the priority spawn queue
@@ -125,3 +125,14 @@ creeps as obstacles.
 `move()` calls, and if one of our idle creeps is in the way it swaps places with the mover, or
 steps aside. Creeps working in place call `markWorking(creep, pos, range)` so they're only
 moved where they can keep working; miners use range 0 and are never moved.
+
+## CPU
+
+`core/scheduler.ts` reads the CPU bucket each tick: **normal** above 3,000, **saving** below
+that, **emergency** below 500. Spawning, creeps and traffic run every tick regardless.
+Periodic work goes through `runEvery(name, interval, fn)`: each job gets a stable offset so
+jobs with the same interval land on different ticks, intervals double in saving mode, and
+jobs are skipped in emergency mode or when the tick is already near its limit.
+
+Every system is wrapped in `measure()`. Type `cpu()` in the console for average and peak
+CPU per system. Set `Memory.generatePixels = true` to turn a full bucket into a pixel.

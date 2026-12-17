@@ -4,6 +4,7 @@ import { guard } from "./core/guard";
 import { sweepCache } from "./core/heap";
 import { logger } from "./core/log";
 import { cleanDeadCreeps, loadMemory, migrateMemory } from "./core/memory";
+import { endTick, measure, runEvery } from "./core/scheduler";
 import { runCreeps } from "./creeps/run";
 import { placeContainers } from "./mining/sites";
 import { resolveTraffic } from "./movement/traffic";
@@ -16,27 +17,36 @@ log.info("Global reset");
 
 export const loop = (): void => {
   // Must run first: everything after this reads Memory.
-  loadMemory();
-  migrateMemory();
+  measure("memory", () => {
+    loadMemory();
+    migrateMemory();
+  });
 
   guard("housekeeping", () => {
     cleanDeadCreeps();
-    if (Game.time % 100 === 0) sweepCache();
+    runEvery("sweepCache", 100, sweepCache);
   });
 
-  const colonies = guard("colonies", refreshColonies) ?? [];
+  const colonies = guard("colonies", () => measure("refreshColonies", refreshColonies)) ?? [];
   for (const colony of colonies) {
-    guard(`colony ${colony.name}`, () => {
-      colony.logistics.refresh(colony);
-      requestCreeps(colony);
-      colony.spawnQueue.run(colony);
-      runCreeps(colony);
-      if (Game.time % 50 === 0) placeContainers(colony);
-      if (Game.time % 20 === 0) placeConstructionSites(colony);
-      drawPlan(colony);
+    const name = colony.name;
+    guard(`colony ${name}`, () => {
+      // Critical: every tick.
+      measure("logistics", () => colony.logistics.refresh(colony));
+      measure("spawning", () => {
+        requestCreeps(colony);
+        colony.spawnQueue.run(colony);
+      });
+      measure("creeps", () => runCreeps(colony));
+
+      // Periodic: stretched or skipped when CPU is short.
+      runEvery(`containers:${name}`, 50, () => placeContainers(colony));
+      runEvery(`construction:${name}`, 20, () => placeConstructionSites(colony));
+      if (Memory.showPlans) runEvery(`drawPlan:${name}`, 1, () => drawPlan(colony));
     });
   }
 
   // After every creep has registered its move: resolve swaps and issue move() calls.
-  guard("traffic", resolveTraffic);
+  guard("traffic", () => measure("traffic", resolveTraffic));
+  endTick();
 };
