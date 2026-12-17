@@ -1,4 +1,5 @@
 import type { Colony } from "../../colony/colony";
+import { staticMiningActive } from "../../mining/sites";
 
 /**
  * Generalist creep for a young colony: collects energy, then fills spawns, builds or upgrades.
@@ -32,6 +33,12 @@ function collect(creep: Creep, colony: Colony): void {
   }) as StructureContainer | StructureStorage | null;
   if (store) {
     if (creep.withdraw(store, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) creep.moveTo(store);
+    return;
+  }
+
+  // Once miners own the sources, workers wait for haulers instead of crowding them.
+  if (staticMiningActive(colony)) {
+    if (!creep.pos.inRangeTo(colony.controller, 3)) creep.moveTo(colony.controller, { range: 3 });
     return;
   }
 

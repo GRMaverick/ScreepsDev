@@ -5,6 +5,7 @@ import { sweepCache } from "./core/heap";
 import { logger } from "./core/log";
 import { cleanDeadCreeps, loadMemory, migrateMemory } from "./core/memory";
 import { runCreeps } from "./creeps/run";
+import { placeContainers } from "./mining/sites";
 
 const log = logger("main");
 
@@ -27,6 +28,7 @@ export const loop = (): void => {
       requestCreeps(colony);
       colony.spawnQueue.run(colony);
       runCreeps(colony);
+      if (Game.time % 50 === 0) placeContainers(colony);
     });
   }
 };
