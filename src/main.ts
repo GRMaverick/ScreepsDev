@@ -1,4 +1,4 @@
-import { bootstrapSpawning } from "./colony/bootstrap";
+import { requestCreeps } from "./colony/demand";
 import { refreshColonies } from "./colony/registry";
 import { guard } from "./core/guard";
 import { sweepCache } from "./core/heap";
@@ -24,7 +24,8 @@ export const loop = (): void => {
   const colonies = guard("colonies", refreshColonies) ?? [];
   for (const colony of colonies) {
     guard(`colony ${colony.name}`, () => {
-      bootstrapSpawning(colony);
+      requestCreeps(colony);
+      colony.spawnQueue.run(colony);
       runCreeps(colony);
     });
   }
