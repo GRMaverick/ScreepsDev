@@ -69,3 +69,13 @@ Nothing refers to a spawn or room by a hardcoded name.
 lower-priority creeps take it. Bodies come from `BodyTemplate`s that repeat a pattern up to
 the energy budget and the 50-part cap. `countEffective()` ignores creeps about to die, so
 replacements spawn before the old creep expires.
+
+## Static mining
+
+From 550 energy capacity (RCL2 with five extensions), each source gets one miner that
+stands on a fixed tile (`mining/sites.ts`, the tile next to the source on the path from the
+spawn) and harvests forever, building and repairing a container under itself. Haulers carry
+the energy home. Hauler CARRY parts are sized from the miners' actual output and the path
+length: `rate × round trip ÷ 50`. Workers stop harvesting once miners and haulers are up.
+
+Until the room planner (step 7), extensions are not placed automatically.
