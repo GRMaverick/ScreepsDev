@@ -37,6 +37,7 @@ src/
   mining/        mining sites and container placement
   logistics/     per-tick energy offers and requests
   tasks/         one-task-per-creep executor
+  planning/      room planner (pure) and construction-site placement
 test/            vitest unit tests for pure modules
 scripts/         build and deploy scripts
 legacy/          the old JavaScript bot, kept for reference
@@ -81,7 +82,7 @@ spawn) and harvests forever, building and repairing a container under itself. Ha
 the energy home. Hauler CARRY parts are sized from the miners' actual output and the path
 length: `rate × round trip ÷ 50`. Workers stop harvesting once miners and haulers are up.
 
-Until the room planner (step 7), extensions are not placed automatically.
+Extensions and everything else are placed by the room planner (below).
 
 ## Logistics and tasks
 
@@ -94,3 +95,20 @@ Creeps hold one `Task` in `memory.task` (pickup, withdraw, transfer, build, repa
 harvest). `runTask()` carries it out and clears it when it's done or no longer valid; the
 role then claims a new one. Haulers just alternate `claimOffer` / `claimRequest`. Workers
 pick build, then repair, then upgrade, and haulers top them up where they stand.
+
+## Room planning
+
+`planning/planner.ts` is a pure function from terrain to a full RCL 8 layout, unit-tested
+outside the game. It lays a checkerboard around the first spawn (structures on one colour,
+roads on the other, so nothing gets walled in), hands out tiles closest-first in priority
+order (spawns, storage, core link, towers, terminal, then extensions), fits the ten labs into
+a 4x4 stamp where both input labs reach every output lab, and keeps the controller, sources
+and mining tiles clear. Roads are kept only beside structures, plus paths out to the mining
+tiles, controller and mineral.
+
+The plan is computed once and saved in `Memory.rooms[name].plan` (bump `PLAN_VERSION` to
+re-plan). Every 20 ticks `placeConstructionSites()` places up to five sites for whatever the
+RCL allows, roads last. `Memory.showPlans = true` draws the plan in the room.
+
+Not planned yet: source and controller links, ramparts and walls, and placing the first
+spawn in a newly claimed room.

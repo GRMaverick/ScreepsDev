@@ -6,6 +6,7 @@ import { logger } from "./core/log";
 import { cleanDeadCreeps, loadMemory, migrateMemory } from "./core/memory";
 import { runCreeps } from "./creeps/run";
 import { placeContainers } from "./mining/sites";
+import { drawPlan, placeConstructionSites } from "./planning/build";
 
 const log = logger("main");
 
@@ -30,6 +31,8 @@ export const loop = (): void => {
       colony.spawnQueue.run(colony);
       runCreeps(colony);
       if (Game.time % 50 === 0) placeContainers(colony);
+      if (Game.time % 20 === 0) placeConstructionSites(colony);
+      drawPlan(colony);
     });
   }
 };

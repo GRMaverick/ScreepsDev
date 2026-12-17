@@ -11,6 +11,13 @@ interface Memory {
   logLevel?: number;
   /** Disable parsed-Memory reuse, see core/memory.ts. */
   noHeapMemory?: boolean;
+  /** Draw room plans with RoomVisual, see planning/build.ts. */
+  showPlans?: boolean;
+}
+
+interface RoomMemory {
+  /** Room layout from the planner, packed as x * 50 + y per tile. */
+  plan?: { version: number; structures: Record<string, number[]> };
 }
 
 interface CreepMemory {
