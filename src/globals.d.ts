@@ -12,3 +12,14 @@ interface Memory {
   /** Disable parsed-Memory reuse, see core/memory.ts. */
   noHeapMemory?: boolean;
 }
+
+interface CreepMemory {
+  /** Role key, see creeps/roles. */
+  role: string;
+  /** Name of the owned room this creep works for. */
+  colony: string;
+  /** Worker state: true while spending energy, false while collecting it. */
+  working?: boolean;
+  /** Source id a worker harvests from. */
+  source?: Id<Source>;
+}
