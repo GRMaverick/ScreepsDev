@@ -1,0 +1,18 @@
+{
+  "main": {
+    "host": "https://screeps.com",
+    "branch": "default",
+    "token": "<auth token from https://screeps.com/a/#!/account/auth-tokens>"
+  },
+  "season": {
+    "host": "https://screeps.com/season",
+    "branch": "default",
+    "token": "<auth token>"
+  },
+  "local": {
+    "host": "http://localhost:21025",
+    "branch": "default",
+    "username": "<private server user>",
+    "password": "<private server password>"
+  }
+}
