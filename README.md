@@ -18,7 +18,8 @@ npm run deploy -- local                # upload to another target in screeps.jso
 | `npm run build` | Bundles `src/main.ts` into `dist/main.js` with esbuild |
 | `npm run watch` | Rebuilds on every save |
 | `npm run typecheck` | Runs `tsc` with strict settings |
-| `npm run check` | Typecheck, then build (what CI runs) |
+| `npm test` | Runs unit tests with vitest |
+| `npm run check` | Typecheck, test, then build (what CI runs) |
 | `npm run deploy` | Build, then upload via the Screeps HTTP API |
 
 Environment variables `SCREEPS_TOKEN`, `SCREEPS_HOST`, `SCREEPS_BRANCH`, `SCREEPS_USERNAME` and
@@ -32,6 +33,8 @@ src/
   core/          framework: logging, error guards, heap cache, Memory versioning
   colony/        one Colony per owned room; every system hangs off it
   creeps/        creep behaviour, dispatched by memory.role
+  spawning/      body templates and the priority spawn queue
+test/            vitest unit tests for pure modules
 scripts/         build and deploy scripts
 legacy/          the old JavaScript bot, kept for reference
 ```
@@ -57,3 +60,12 @@ Each tick `refreshColonies()` builds one `Colony` per room whose controller is o
 groups creeps by `memory.colony`. Colonies live on the heap and are refreshed with that
 tick's game objects. Each colony runs inside its own `guard()`, and so does each creep.
 Nothing refers to a spawn or room by a hardcoded name.
+
+## Spawning
+
+`colony/demand.ts` decides each tick what the colony needs and posts requests to
+`colony.spawnQueue`. The queue is rebuilt every tick (nothing in Memory), sorted by
+`Priority`, and the highest request waits for energy rather than letting cheaper,
+lower-priority creeps take it. Bodies come from `BodyTemplate`s that repeat a pattern up to
+the energy budget and the 50-part cap. `countEffective()` ignores creeps about to die, so
+replacements spawn before the old creep expires.
