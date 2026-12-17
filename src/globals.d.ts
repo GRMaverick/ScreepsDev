@@ -13,6 +13,8 @@ interface Memory {
   noHeapMemory?: boolean;
   /** Draw room plans with RoomVisual, see planning/build.ts. */
   showPlans?: boolean;
+  /** Spend a full CPU bucket on a pixel, see core/scheduler.ts. */
+  generatePixels?: boolean;
 }
 
 interface RoomMemory {
