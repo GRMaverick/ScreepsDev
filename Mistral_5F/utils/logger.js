@@ -3,7 +3,7 @@
 // Centralized logging with debug toggles and log levels
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 // Log levels
 const LEVEL = {

@@ -3,18 +3,18 @@
 // Runs creep behaviors based on assigned tasks and roles
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 // Import role behaviors
 // These will be implemented in the roles/ directory
 const RoleBehaviors = {
-    [Constants.ROLE.HARVESTER]: require('roles.harvester'),
-    [Constants.ROLE.HAULER]: require('roles.hauler'),
-    [Constants.ROLE.BUILDER]: require('roles.builder'),
-    [Constants.ROLE.UPGRADER]: require('roles.upgrader'),
-    [Constants.ROLE.DEFENDER]: require('roles.defender'),
-    [Constants.ROLE.CLAIMER]: require('roles.claimer')
+    [Constants.ROLE.HARVESTER]: require('roles/harvester'),
+    [Constants.ROLE.HAULER]: require('roles/hauler'),
+    [Constants.ROLE.BUILDER]: require('roles/builder'),
+    [Constants.ROLE.UPGRADER]: require('roles/upgrader'),
+    [Constants.ROLE.DEFENDER]: require('roles/defender'),
+    [Constants.ROLE.CLAIMER]: require('roles/claimer')
 };
 
 /**

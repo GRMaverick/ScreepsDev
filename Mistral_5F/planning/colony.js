@@ -3,8 +3,8 @@
 // High-level goals: RCL progression, expansion, strategy
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Plan colony-level goals for all rooms

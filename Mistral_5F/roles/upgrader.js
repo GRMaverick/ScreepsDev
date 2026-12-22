@@ -3,7 +3,7 @@
 // Upgrades room controller to progress RCL
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Run upgrader behavior

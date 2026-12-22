@@ -3,8 +3,8 @@
 // Defense and offense task generation
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Plan military actions for all rooms

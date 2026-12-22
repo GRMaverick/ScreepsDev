@@ -3,7 +3,7 @@
 // Constructs buildings and repairs structures
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Run builder behavior

@@ -3,7 +3,7 @@
 // Transports energy from containers/drops to storage/spawns
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Run hauler behavior

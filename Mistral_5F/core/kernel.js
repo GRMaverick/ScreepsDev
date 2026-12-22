@@ -4,14 +4,29 @@
 // with CPU bucket-aware processing
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
-// Import phase modules (will be created)
-// const Perception = require('perception.rooms');
-// const Planning = require('planning.colony');
-// const Arbitration = require('arbitration.priorities');
-// const Execution = require('execution.creeps');
+// Perception modules
+const PerceptionRooms = require('perception/rooms');
+const PerceptionCreeps = require('perception/creeps');
+const PerceptionResources = require('perception/resources');
+
+// Planning modules
+const PlanningColony = require('planning/colony');
+const PlanningEconomy = require('planning/economy');
+const PlanningMilitary = require('planning/military');
+const PlanningSpawning = require('planning/spawning');
+
+// Arbitration modules
+const ArbitrationPriorities = require('arbitration/priorities');
+const ArbitrationAssignments = require('arbitration/assignments');
+const ArbitrationSpawnQueue = require('arbitration/spawnQueue');
+
+// Execution modules
+const ExecutionCreeps = require('execution/creeps');
+const ExecutionSpawns = require('execution/spawns');
+const ExecutionStructures = require('execution/structures');
 
 // -----------------------------------------------------------------------------
 // Kernel State
@@ -92,15 +107,18 @@ function runPerception() {
         return;
     }
     
-    // TODO: Implement perception logic
-    // - Scan all owned rooms
-    // - Update source, controller, structure data
-    // - Detect threats
-    // - Aggregate creep states
-    
     if (Constants.DEBUG.PERCEPTION) {
         console.log('[Perception] Scanning game state...');
     }
+    
+    // Scan all owned rooms and update room memory
+    PerceptionRooms.scanAllRooms();
+    
+    // Scan all creeps and update creep memory
+    PerceptionCreeps.scanCreeps();
+    
+    // Scan resources across all rooms
+    PerceptionResources.scanResources();
     
     logPhaseTiming('perception');
 }
@@ -121,15 +139,21 @@ function runPlanning() {
         return;
     }
     
-    // TODO: Implement planning logic
-    // - Assess colony goals per room
-    // - Generate economy tasks
-    // - Generate spawn requests
-    // - Plan expansion
-    
     if (Constants.DEBUG.PLANNING) {
         console.log('[Planning] Generating tasks and goals...');
     }
+    
+    // Plan colony-level goals (RCL, expansion, strategy)
+    PlanningColony.planColony();
+    
+    // Plan economy tasks (harvest, build, repair, haul)
+    PlanningEconomy.planEconomy();
+    
+    // Plan military actions (defense)
+    PlanningMilitary.planMilitary();
+    
+    // Aggregate spawn requests into central queue
+    PlanningSpawning.planSpawning();
     
     logPhaseTiming('planning');
 }
@@ -149,15 +173,15 @@ function runArbitration() {
         return;
     }
     
-    // TODO: Implement arbitration logic
-    // - Sort tasks by priority
-    // - Match idle creeps to tasks
-    // - Process spawn queue
-    // - Resolve resource conflicts
-    
     if (Constants.DEBUG.ARBITRATION) {
         console.log('[Arbitration] Resolving priorities and assignments...');
     }
+    
+    // Assign tasks to idle creeps based on priorities
+    ArbitrationAssignments.assignTasks();
+    
+    // Periodically rebalance assignments for optimization
+    ArbitrationAssignments.rebalanceAssignments();
     
     logPhaseTiming('arbitration');
 }
@@ -174,15 +198,18 @@ function runExecution() {
     
     // Execution always runs (even in critical CPU)
     
-    // TODO: Implement execution logic
-    // - Run each creep's current task/role behavior
-    // - Process spawn commands
-    // - Run tower logic
-    // - Run link transfers
-    
     if (Constants.DEBUG.EXECUTION) {
         console.log('[Execution] Running creep behaviors...');
     }
+    
+    // Execute spawn queue (spawn new creeps)
+    ExecutionSpawns.executeSpawns();
+    
+    // Execute all creep behaviors
+    ExecutionCreeps.executeCreeps();
+    
+    // Execute structure actions (towers, links)
+    ExecutionStructures.executeStructures();
     
     logPhaseTiming('execution');
 }

@@ -3,7 +3,7 @@
 // Generates optimal creep bodies based on available energy
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Generate optimal body for a role given energy budget

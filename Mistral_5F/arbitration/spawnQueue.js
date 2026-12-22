@@ -3,9 +3,9 @@
 // Processes the central spawn queue and assigns spawns
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
-const BodyFactory = require('utils.bodyFactory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
+const BodyFactory = require('utils/bodyFactory');
 
 /**
  * Process the central spawn queue

@@ -3,8 +3,8 @@
 // Aggregates spawn requests from all planning modules into central queue
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Process all spawn requests and add to central queue

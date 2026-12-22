@@ -3,8 +3,8 @@
 // Tracks energy flow, storage levels, and resource distribution
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Scan resource state for all owned rooms

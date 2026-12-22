@@ -3,7 +3,7 @@
 // Claims or reserves room controllers for expansion
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Run claimer behavior

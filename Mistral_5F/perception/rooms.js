@@ -3,8 +3,8 @@
 // Scans rooms and updates memory with current state
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Scan a single room and update its memory

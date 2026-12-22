@@ -3,7 +3,7 @@
 // Hybrid memory: room-local state + empire coordination layer
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 // -----------------------------------------------------------------------------
 // Memory Schema Definition

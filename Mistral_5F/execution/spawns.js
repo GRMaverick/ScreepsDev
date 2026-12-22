@@ -3,8 +3,8 @@
 // Executes spawn commands from the queue
 // =============================================================================
 
-const Constants = require('core.constants');
-const SpawnQueue = require('arbitration.spawnQueue');
+const Constants = require('core/constants');
+const SpawnQueue = require('arbitration/spawnQueue');
 
 /**
  * Execute all spawn operations

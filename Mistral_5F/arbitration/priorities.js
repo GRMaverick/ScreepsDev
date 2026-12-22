@@ -3,8 +3,8 @@
 // Resolves task priorities and manages task assignment
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Sort all tasks by priority across all rooms

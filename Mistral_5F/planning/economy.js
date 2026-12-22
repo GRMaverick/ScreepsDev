@@ -3,8 +3,8 @@
 // Generates tasks for harvesting, building, upgrading, hauling
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Generate economy tasks for all rooms

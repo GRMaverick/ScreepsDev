@@ -3,8 +3,8 @@
 // Runs tower, link, terminal, and other structure logic
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Execute all structure behaviors across all rooms

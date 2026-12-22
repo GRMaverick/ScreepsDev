@@ -3,7 +3,7 @@
 // Military unit for room defense
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Run defender behavior

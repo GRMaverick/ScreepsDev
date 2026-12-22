@@ -3,8 +3,8 @@
 // Aggregates creep states and updates memory
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
 
 /**
  * Scan all creeps and update their memory
@@ -16,11 +16,16 @@ function scanCreeps() {
         const creep = Game.creeps[creepName];
         totalCreeps++;
         
-        // Ensure creep has memory entry
+        // Ensure creep has memory entry - sync from creep.memory on first scan
         if (!Memory.creeps[creep.id]) {
-            // Try to recover role from old memory or name
             const role = creep.memory.role || inferRole(creep);
             MemoryManager.getCreep(creep.id, role, creep.room.name);
+            
+            // Copy spawn-time memory fields to custom memory
+            const mem = Memory.creeps[creep.id];
+            if (creep.memory.sourceId) mem.sourceId = creep.memory.sourceId;
+            if (creep.memory.targetRoom) mem.targetRoom = creep.memory.targetRoom;
+            if (creep.memory.tier !== undefined) mem.tier = creep.memory.tier;
         }
         
         const mem = Memory.creeps[creep.id];

@@ -3,7 +3,7 @@
 // Harvests energy from sources and delivers to spawns/extensions
 // =============================================================================
 
-const Constants = require('core.constants');
+const Constants = require('core/constants');
 
 /**
  * Run harvester behavior

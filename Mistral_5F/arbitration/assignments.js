@@ -3,9 +3,9 @@
 // Matches idle creeps to tasks based on scores
 // =============================================================================
 
-const Constants = require('core.constants');
-const MemoryManager = require('core.memory');
-const Priorities = require('arbitration.priorities');
+const Constants = require('core/constants');
+const MemoryManager = require('core/memory');
+const Priorities = require('arbitration/priorities');
 
 /**
  * Assign tasks to all idle creeps
